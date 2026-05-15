@@ -19,6 +19,10 @@ import Teachers from "@/pages/teachers";
 import Classroom from "@/pages/classroom";
 import Admin from "@/pages/admin";
 import Pricing from "@/pages/pricing";
+import AiTutor from "@/pages/ai-tutor";
+import AiLessons from "@/pages/ai-lessons";
+import AiStudyPlan from "@/pages/ai-study-plan";
+import AiHomework from "@/pages/ai-homework";
 
 const queryClient = new QueryClient();
 
@@ -63,6 +67,12 @@ function Router() {
       <Route path="/classroom"><ProtectedRoute component={Classroom} /></Route>
       <Route path="/admin"><ProtectedRoute component={Admin} adminOnly={true} /></Route>
       
+      {/* AI Features */}
+      <Route path="/ai-tutor"><ProtectedRoute component={AiTutor} /></Route>
+      <Route path="/ai-lessons"><ProtectedRoute component={AiLessons} /></Route>
+      <Route path="/ai-study-plan"><ProtectedRoute component={AiStudyPlan} /></Route>
+      <Route path="/ai-homework"><ProtectedRoute component={AiHomework} /></Route>
+
       <Route path="/pricing" component={Pricing} />
       
       <Route component={NotFound} />

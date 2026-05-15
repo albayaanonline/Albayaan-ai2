@@ -26,6 +26,10 @@ tags:
     description: Admin panel operations
   - name: plans
     description: Subscription plan operations
+  - name: openai
+    description: OpenAI AI chat and audio operations
+  - name: ai
+    description: AI-powered content generation
 paths:
   /healthz:
     get:
@@ -470,6 +474,277 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminStats"
 
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  /openai/conversations/{id}/voice-messages:
+    post:
+      operationId: sendOpenaiVoiceMessage
+      tags: [openai]
+      summary: Send audio and receive a streaming voice response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiVoiceMessageInput"
+      responses:
+        "200":
+          description: SSE stream of transcript and audio chunks
+          content:
+            text/event-stream: {}
+
+  /ai/lessons:
+    get:
+      operationId: listAiLessons
+      tags: [ai]
+      summary: List AI-generated lessons for a student
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of AI lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiLesson"
+    post:
+      operationId: generateAiLesson
+      tags: [ai]
+      summary: Generate a new AI lesson on a topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiLessonInput"
+      responses:
+        "201":
+          description: Generated lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiLesson"
+
+  /ai/lessons/{id}:
+    get:
+      operationId: getAiLesson
+      tags: [ai]
+      summary: Get a specific AI lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiLesson"
+
+  /ai/lessons/{id}/quiz:
+    post:
+      operationId: generateAiQuiz
+      tags: [ai]
+      summary: Generate a quiz for a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Generated quiz
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiQuiz"
+
+  /ai/study-plan:
+    post:
+      operationId: generateStudyPlan
+      tags: [ai]
+      summary: Generate a personalized study plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiStudyPlanInput"
+      responses:
+        "201":
+          description: Generated study plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiStudyPlan"
+
+  /ai/homework-check:
+    post:
+      operationId: checkHomework
+      tags: [ai]
+      summary: Check student homework with AI and provide feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiHomeworkCheckInput"
+      responses:
+        "201":
+          description: Homework check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiHomeworkCheck"
+
+  /ai/homework-checks:
+    get:
+      operationId: listHomeworkChecks
+      tags: [ai]
+      summary: List homework check history for a student
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of homework checks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiHomeworkCheck"
+
   /testimonials:
     get:
       operationId: listTestimonials
@@ -850,3 +1125,268 @@ components:
           type: string
         avatarUrl:
           type: ["string", "null"]
+
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    OpenaiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    OpenaiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    OpenaiVoiceMessageInput:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+      required:
+        - audio
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    OpenaiImageInput:
+      type: object
+      properties:
+        prompt:
+          type: string
+        size:
+          type: string
+          enum: ["1024x1024", "512x512", "256x256"]
+      required:
+        - prompt
+    OpenaiImageOutput:
+      type: object
+      properties:
+        b64_json:
+          type: string
+      required:
+        - b64_json
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    AiLesson:
+      type: object
+      required: [id, topic, subject, language, content, script, summary, keyPoints, generatedAt, studentId]
+      properties:
+        id:
+          type: integer
+        topic:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+        content:
+          type: string
+        script:
+          type: string
+        summary:
+          type: string
+        keyPoints:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+        studentId:
+          type: integer
+        teacherPersona:
+          type: string
+
+    AiLessonInput:
+      type: object
+      required: [topic, subject, language, studentId]
+      properties:
+        topic:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+        studentId:
+          type: integer
+        teacherPersona:
+          type: string
+        level:
+          type: string
+
+    AiQuiz:
+      type: object
+      required: [id, lessonId, questions, generatedAt]
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        generatedAt:
+          type: string
+
+    QuizQuestion:
+      type: object
+      required: [question, options, correctAnswer, explanation]
+      properties:
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: integer
+        explanation:
+          type: string
+
+    AiStudyPlanInput:
+      type: object
+      required: [studentId, subject, durationWeeks]
+      properties:
+        studentId:
+          type: integer
+        subject:
+          type: string
+        durationWeeks:
+          type: integer
+        level:
+          type: string
+        language:
+          type: string
+
+    AiStudyPlan:
+      type: object
+      required: [id, studentId, subject, weeks, generatedAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subject:
+          type: string
+        weeks:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyWeek"
+        generatedAt:
+          type: string
+
+    StudyWeek:
+      type: object
+      required: [week, topics, goals, estimatedHours]
+      properties:
+        week:
+          type: integer
+        topics:
+          type: array
+          items:
+            type: string
+        goals:
+          type: array
+          items:
+            type: string
+        estimatedHours:
+          type: number
+
+    AiHomeworkCheck:
+      type: object
+      required: [id, studentId, subject, question, studentAnswer, aiScore, aiFeedback, corrections, checkedAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subject:
+          type: string
+        question:
+          type: string
+        studentAnswer:
+          type: string
+        aiScore:
+          type: integer
+        aiFeedback:
+          type: string
+        corrections:
+          type: array
+          items:
+            type: string
+        checkedAt:
+          type: string
+
+    AiHomeworkCheckInput:
+      type: object
+      required: [studentId, subject, question, studentAnswer]
+      properties:
+        studentId:
+          type: integer
+        subject:
+          type: string
+        question:
+          type: string
+        studentAnswer:
+          type: string
+        language:
+          type: string

@@ -3,10 +3,11 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Users, BookOpen, CreditCard, Video, Activity } from "lucide-react";
-import { useGetAdminStats, useListStudents } from "@workspace/api-client-react";
+import { Users, BookOpen, CreditCard, Video, Activity, Sparkles, Target, CheckCircle } from "lucide-react";
+import { useGetAdminStats, useListStudents, useListAiLessons, useListHomeworkChecks } from "@workspace/api-client-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
   LineChart, Line
@@ -35,6 +36,8 @@ const mockSessionsData = [
 export default function Admin() {
   const { data: stats, isLoading: isLoadingStats } = useGetAdminStats();
   const { data: students, isLoading: isLoadingStudents } = useListStudents();
+  const { data: aiLessons, isLoading: isLoadingAiLessons } = useListAiLessons();
+  const { data: homeworkChecks, isLoading: isLoadingHomeworkChecks } = useListHomeworkChecks();
   
   return (
     <DashboardLayout activePath="/admin">
@@ -44,7 +47,14 @@ export default function Admin() {
           <p className="text-muted-foreground">Platform overview and management</p>
         </div>
 
-        {/* Stats Row */}
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="bg-secondary">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="ai-activity" className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> AI Activity</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-8">
+            {/* Stats Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {isLoadingStats ? (
             Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl bg-card border border-border" />)
@@ -223,6 +233,99 @@ export default function Admin() {
             </div>
           </CardContent>
         </Card>
+        </TabsContent>
+
+        <TabsContent value="ai-activity" className="space-y-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Card className="glass-card border-blue-500/20">
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-3 bg-blue-500/20 text-blue-500 rounded-xl">
+                    <BookOpen className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">AI Lessons Generated</p>
+                    <h3 className="text-2xl font-bold text-foreground">{aiLessons?.length || 0}</h3>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="glass-card border-orange-500/20">
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-3 bg-orange-500/20 text-orange-500 rounded-xl">
+                    <CheckCircle className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">Homework Checks</p>
+                    <h3 className="text-2xl font-bold text-foreground">{homeworkChecks?.length || 0}</h3>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="glass-card border-primary/20">
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-3 bg-primary/20 text-primary rounded-xl">
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">Active Tutor Sessions</p>
+                    <h3 className="text-2xl font-bold text-foreground">14</h3>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle className="text-lg">Recent AI Lessons Generated</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="text-xs text-muted-foreground uppercase bg-secondary/50">
+                      <tr>
+                        <th className="px-4 py-3 font-medium rounded-tl-lg">Topic</th>
+                        <th className="px-4 py-3 font-medium">Subject</th>
+                        <th className="px-4 py-3 font-medium">Level</th>
+                        <th className="px-4 py-3 font-medium">Student ID</th>
+                        <th className="px-4 py-3 font-medium rounded-tr-lg">Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {isLoadingAiLessons ? (
+                        Array(3).fill(0).map((_, i) => (
+                          <tr key={i} className="border-b border-border/50">
+                            <td className="px-4 py-4"><Skeleton className="h-4 w-32 bg-secondary" /></td>
+                            <td className="px-4 py-4"><Skeleton className="h-4 w-16 bg-secondary" /></td>
+                            <td className="px-4 py-4"><Skeleton className="h-4 w-20 bg-secondary" /></td>
+                            <td className="px-4 py-4"><Skeleton className="h-4 w-12 bg-secondary" /></td>
+                            <td className="px-4 py-4"><Skeleton className="h-4 w-24 bg-secondary" /></td>
+                          </tr>
+                        ))
+                      ) : aiLessons?.map((lesson) => (
+                        <tr key={lesson.id} className="border-b border-border/50 hover:bg-secondary/20 transition-colors">
+                          <td className="px-4 py-3 font-medium">{lesson.topic}</td>
+                          <td className="px-4 py-3 text-muted-foreground">{lesson.subject}</td>
+                          <td className="px-4 py-3 text-muted-foreground">{lesson.level}</td>
+                          <td className="px-4 py-3 text-muted-foreground">{lesson.studentId}</td>
+                          <td className="px-4 py-3 text-muted-foreground">
+                            {new Date(lesson.createdAt).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                      {(!aiLessons || aiLessons.length === 0) && (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                            No AI lessons generated yet.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </DashboardLayout>
   );

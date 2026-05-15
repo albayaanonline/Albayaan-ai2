@@ -5,3 +5,7 @@ export * from "./sessions";
 export * from "./enrollments";
 export * from "./plans";
 export * from "./testimonials";
+export * from "./conversations";
+export * from "./messages";
+export * from "./ai-lessons";
+export * from "./ai-homework";

@@ -22,6 +22,13 @@ import type {
 import type {
   ActivityItem,
   AdminStats,
+  AiHomeworkCheck,
+  AiHomeworkCheckInput,
+  AiLesson,
+  AiLessonInput,
+  AiQuiz,
+  AiStudyPlan,
+  AiStudyPlanInput,
   Course,
   CourseCategory,
   CourseInput,
@@ -32,9 +39,18 @@ import type {
   HealthStatus,
   LeaderboardEntry,
   LearningSession,
+  ListAiLessonsParams,
   ListCoursesParams,
   ListEnrollmentsParams,
+  ListHomeworkChecksParams,
   ListSessionsParams,
+  OpenaiConversation,
+  OpenaiConversationInput,
+  OpenaiConversationWithMessages,
+  OpenaiError,
+  OpenaiMessage,
+  OpenaiMessageInput,
+  OpenaiVoiceMessageInput,
   Plan,
   SessionInput,
   Student,
@@ -1970,6 +1986,1050 @@ export function useGetAdminStats<TData = Awaited<ReturnType<typeof getAdminStats
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAdminStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListOpenaiConversationsUrl = () => {
+
+
+
+
+  return `/api/openai/conversations`
+}
+
+/**
+ * @summary List all conversations
+ */
+export const listOpenaiConversations = async ( options?: RequestInit): Promise<OpenaiConversation[]> => {
+
+  return customFetch<OpenaiConversation[]>(getListOpenaiConversationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpenaiConversationsQueryKey = () => {
+    return [
+    `/api/openai/conversations`
+    ] as const;
+    }
+
+
+export const getListOpenaiConversationsQueryOptions = <TData = Awaited<ReturnType<typeof listOpenaiConversations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpenaiConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpenaiConversationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpenaiConversations>>> = ({ signal }) => listOpenaiConversations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpenaiConversations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListOpenaiConversationsQueryResult = NonNullable<Awaited<ReturnType<typeof listOpenaiConversations>>>
+export type ListOpenaiConversationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all conversations
+ */
+
+export function useListOpenaiConversations<TData = Awaited<ReturnType<typeof listOpenaiConversations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpenaiConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListOpenaiConversationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateOpenaiConversationUrl = () => {
+
+
+
+
+  return `/api/openai/conversations`
+}
+
+/**
+ * @summary Create a new conversation
+ */
+export const createOpenaiConversation = async (openaiConversationInput: OpenaiConversationInput, options?: RequestInit): Promise<OpenaiConversation> => {
+
+  return customFetch<OpenaiConversation>(getCreateOpenaiConversationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      openaiConversationInput,)
+  }
+);}
+
+
+
+
+export const getCreateOpenaiConversationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOpenaiConversation>>, TError,{data: BodyType<OpenaiConversationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOpenaiConversation>>, TError,{data: BodyType<OpenaiConversationInput>}, TContext> => {
+
+const mutationKey = ['createOpenaiConversation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOpenaiConversation>>, {data: BodyType<OpenaiConversationInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createOpenaiConversation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateOpenaiConversationMutationResult = NonNullable<Awaited<ReturnType<typeof createOpenaiConversation>>>
+    export type CreateOpenaiConversationMutationBody = BodyType<OpenaiConversationInput>
+    export type CreateOpenaiConversationMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a new conversation
+ */
+export const useCreateOpenaiConversation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOpenaiConversation>>, TError,{data: BodyType<OpenaiConversationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createOpenaiConversation>>,
+        TError,
+        {data: BodyType<OpenaiConversationInput>},
+        TContext
+      > => {
+      return useMutation(getCreateOpenaiConversationMutationOptions(options));
+    }
+
+export const getGetOpenaiConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/openai/conversations/${id}`
+}
+
+/**
+ * @summary Get conversation with messages
+ */
+export const getOpenaiConversation = async (id: number, options?: RequestInit): Promise<OpenaiConversationWithMessages> => {
+
+  return customFetch<OpenaiConversationWithMessages>(getGetOpenaiConversationUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOpenaiConversationQueryKey = (id: number,) => {
+    return [
+    `/api/openai/conversations/${id}`
+    ] as const;
+    }
+
+
+export const getGetOpenaiConversationQueryOptions = <TData = Awaited<ReturnType<typeof getOpenaiConversation>>, TError = ErrorType<OpenaiError>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpenaiConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOpenaiConversationQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpenaiConversation>>> = ({ signal }) => getOpenaiConversation(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOpenaiConversation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOpenaiConversationQueryResult = NonNullable<Awaited<ReturnType<typeof getOpenaiConversation>>>
+export type GetOpenaiConversationQueryError = ErrorType<OpenaiError>
+
+
+/**
+ * @summary Get conversation with messages
+ */
+
+export function useGetOpenaiConversation<TData = Awaited<ReturnType<typeof getOpenaiConversation>>, TError = ErrorType<OpenaiError>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpenaiConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOpenaiConversationQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDeleteOpenaiConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/openai/conversations/${id}`
+}
+
+/**
+ * @summary Delete a conversation
+ */
+export const deleteOpenaiConversation = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteOpenaiConversationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteOpenaiConversationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOpenaiConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteOpenaiConversation>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteOpenaiConversation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteOpenaiConversation>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteOpenaiConversation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteOpenaiConversationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteOpenaiConversation>>>
+
+    export type DeleteOpenaiConversationMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete a conversation
+ */
+export const useDeleteOpenaiConversation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOpenaiConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteOpenaiConversation>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteOpenaiConversationMutationOptions(options));
+    }
+
+export const getListOpenaiMessagesUrl = (id: number,) => {
+
+
+
+
+  return `/api/openai/conversations/${id}/messages`
+}
+
+/**
+ * @summary List messages in a conversation
+ */
+export const listOpenaiMessages = async (id: number, options?: RequestInit): Promise<OpenaiMessage[]> => {
+
+  return customFetch<OpenaiMessage[]>(getListOpenaiMessagesUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpenaiMessagesQueryKey = (id: number,) => {
+    return [
+    `/api/openai/conversations/${id}/messages`
+    ] as const;
+    }
+
+
+export const getListOpenaiMessagesQueryOptions = <TData = Awaited<ReturnType<typeof listOpenaiMessages>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpenaiMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpenaiMessagesQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpenaiMessages>>> = ({ signal }) => listOpenaiMessages(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpenaiMessages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListOpenaiMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof listOpenaiMessages>>>
+export type ListOpenaiMessagesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List messages in a conversation
+ */
+
+export function useListOpenaiMessages<TData = Awaited<ReturnType<typeof listOpenaiMessages>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpenaiMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListOpenaiMessagesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSendOpenaiMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/openai/conversations/${id}/messages`
+}
+
+/**
+ * @summary Send a text message and receive a streaming text response
+ */
+export const sendOpenaiMessage = async (id: number,
+    openaiMessageInput: OpenaiMessageInput, options?: RequestInit): Promise<unknown> => {
+
+  return customFetch<unknown>(getSendOpenaiMessageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      openaiMessageInput,)
+  }
+);}
+
+
+
+
+export const getSendOpenaiMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendOpenaiMessage>>, TError,{id: number;data: BodyType<OpenaiMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendOpenaiMessage>>, TError,{id: number;data: BodyType<OpenaiMessageInput>}, TContext> => {
+
+const mutationKey = ['sendOpenaiMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendOpenaiMessage>>, {id: number;data: BodyType<OpenaiMessageInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  sendOpenaiMessage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendOpenaiMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendOpenaiMessage>>>
+    export type SendOpenaiMessageMutationBody = BodyType<OpenaiMessageInput>
+    export type SendOpenaiMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Send a text message and receive a streaming text response
+ */
+export const useSendOpenaiMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendOpenaiMessage>>, TError,{id: number;data: BodyType<OpenaiMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendOpenaiMessage>>,
+        TError,
+        {id: number;data: BodyType<OpenaiMessageInput>},
+        TContext
+      > => {
+      return useMutation(getSendOpenaiMessageMutationOptions(options));
+    }
+
+export const getSendOpenaiVoiceMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/openai/conversations/${id}/voice-messages`
+}
+
+/**
+ * @summary Send audio and receive a streaming voice response
+ */
+export const sendOpenaiVoiceMessage = async (id: number,
+    openaiVoiceMessageInput: OpenaiVoiceMessageInput, options?: RequestInit): Promise<unknown> => {
+
+  return customFetch<unknown>(getSendOpenaiVoiceMessageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      openaiVoiceMessageInput,)
+  }
+);}
+
+
+
+
+export const getSendOpenaiVoiceMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendOpenaiVoiceMessage>>, TError,{id: number;data: BodyType<OpenaiVoiceMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendOpenaiVoiceMessage>>, TError,{id: number;data: BodyType<OpenaiVoiceMessageInput>}, TContext> => {
+
+const mutationKey = ['sendOpenaiVoiceMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendOpenaiVoiceMessage>>, {id: number;data: BodyType<OpenaiVoiceMessageInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  sendOpenaiVoiceMessage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendOpenaiVoiceMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendOpenaiVoiceMessage>>>
+    export type SendOpenaiVoiceMessageMutationBody = BodyType<OpenaiVoiceMessageInput>
+    export type SendOpenaiVoiceMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Send audio and receive a streaming voice response
+ */
+export const useSendOpenaiVoiceMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendOpenaiVoiceMessage>>, TError,{id: number;data: BodyType<OpenaiVoiceMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendOpenaiVoiceMessage>>,
+        TError,
+        {id: number;data: BodyType<OpenaiVoiceMessageInput>},
+        TContext
+      > => {
+      return useMutation(getSendOpenaiVoiceMessageMutationOptions(options));
+    }
+
+export const getListAiLessonsUrl = (params?: ListAiLessonsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/ai/lessons?${stringifiedParams}` : `/api/ai/lessons`
+}
+
+/**
+ * @summary List AI-generated lessons for a student
+ */
+export const listAiLessons = async (params?: ListAiLessonsParams, options?: RequestInit): Promise<AiLesson[]> => {
+
+  return customFetch<AiLesson[]>(getListAiLessonsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAiLessonsQueryKey = (params?: ListAiLessonsParams,) => {
+    return [
+    `/api/ai/lessons`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAiLessonsQueryOptions = <TData = Awaited<ReturnType<typeof listAiLessons>>, TError = ErrorType<unknown>>(params?: ListAiLessonsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAiLessons>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAiLessonsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAiLessons>>> = ({ signal }) => listAiLessons(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAiLessons>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAiLessonsQueryResult = NonNullable<Awaited<ReturnType<typeof listAiLessons>>>
+export type ListAiLessonsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List AI-generated lessons for a student
+ */
+
+export function useListAiLessons<TData = Awaited<ReturnType<typeof listAiLessons>>, TError = ErrorType<unknown>>(
+ params?: ListAiLessonsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAiLessons>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAiLessonsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGenerateAiLessonUrl = () => {
+
+
+
+
+  return `/api/ai/lessons`
+}
+
+/**
+ * @summary Generate a new AI lesson on a topic
+ */
+export const generateAiLesson = async (aiLessonInput: AiLessonInput, options?: RequestInit): Promise<AiLesson> => {
+
+  return customFetch<AiLesson>(getGenerateAiLessonUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      aiLessonInput,)
+  }
+);}
+
+
+
+
+export const getGenerateAiLessonMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAiLesson>>, TError,{data: BodyType<AiLessonInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateAiLesson>>, TError,{data: BodyType<AiLessonInput>}, TContext> => {
+
+const mutationKey = ['generateAiLesson'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateAiLesson>>, {data: BodyType<AiLessonInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateAiLesson(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateAiLessonMutationResult = NonNullable<Awaited<ReturnType<typeof generateAiLesson>>>
+    export type GenerateAiLessonMutationBody = BodyType<AiLessonInput>
+    export type GenerateAiLessonMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate a new AI lesson on a topic
+ */
+export const useGenerateAiLesson = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAiLesson>>, TError,{data: BodyType<AiLessonInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateAiLesson>>,
+        TError,
+        {data: BodyType<AiLessonInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateAiLessonMutationOptions(options));
+    }
+
+export const getGetAiLessonUrl = (id: number,) => {
+
+
+
+
+  return `/api/ai/lessons/${id}`
+}
+
+/**
+ * @summary Get a specific AI lesson
+ */
+export const getAiLesson = async (id: number, options?: RequestInit): Promise<AiLesson> => {
+
+  return customFetch<AiLesson>(getGetAiLessonUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAiLessonQueryKey = (id: number,) => {
+    return [
+    `/api/ai/lessons/${id}`
+    ] as const;
+    }
+
+
+export const getGetAiLessonQueryOptions = <TData = Awaited<ReturnType<typeof getAiLesson>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAiLesson>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAiLessonQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAiLesson>>> = ({ signal }) => getAiLesson(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAiLesson>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAiLessonQueryResult = NonNullable<Awaited<ReturnType<typeof getAiLesson>>>
+export type GetAiLessonQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get a specific AI lesson
+ */
+
+export function useGetAiLesson<TData = Awaited<ReturnType<typeof getAiLesson>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAiLesson>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAiLessonQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGenerateAiQuizUrl = (id: number,) => {
+
+
+
+
+  return `/api/ai/lessons/${id}/quiz`
+}
+
+/**
+ * @summary Generate a quiz for a lesson
+ */
+export const generateAiQuiz = async (id: number, options?: RequestInit): Promise<AiQuiz> => {
+
+  return customFetch<AiQuiz>(getGenerateAiQuizUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getGenerateAiQuizMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAiQuiz>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateAiQuiz>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['generateAiQuiz'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateAiQuiz>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  generateAiQuiz(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateAiQuizMutationResult = NonNullable<Awaited<ReturnType<typeof generateAiQuiz>>>
+
+    export type GenerateAiQuizMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate a quiz for a lesson
+ */
+export const useGenerateAiQuiz = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAiQuiz>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateAiQuiz>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getGenerateAiQuizMutationOptions(options));
+    }
+
+export const getGenerateStudyPlanUrl = () => {
+
+
+
+
+  return `/api/ai/study-plan`
+}
+
+/**
+ * @summary Generate a personalized study plan
+ */
+export const generateStudyPlan = async (aiStudyPlanInput: AiStudyPlanInput, options?: RequestInit): Promise<AiStudyPlan> => {
+
+  return customFetch<AiStudyPlan>(getGenerateStudyPlanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      aiStudyPlanInput,)
+  }
+);}
+
+
+
+
+export const getGenerateStudyPlanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateStudyPlan>>, TError,{data: BodyType<AiStudyPlanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateStudyPlan>>, TError,{data: BodyType<AiStudyPlanInput>}, TContext> => {
+
+const mutationKey = ['generateStudyPlan'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateStudyPlan>>, {data: BodyType<AiStudyPlanInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateStudyPlan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateStudyPlanMutationResult = NonNullable<Awaited<ReturnType<typeof generateStudyPlan>>>
+    export type GenerateStudyPlanMutationBody = BodyType<AiStudyPlanInput>
+    export type GenerateStudyPlanMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate a personalized study plan
+ */
+export const useGenerateStudyPlan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateStudyPlan>>, TError,{data: BodyType<AiStudyPlanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateStudyPlan>>,
+        TError,
+        {data: BodyType<AiStudyPlanInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateStudyPlanMutationOptions(options));
+    }
+
+export const getCheckHomeworkUrl = () => {
+
+
+
+
+  return `/api/ai/homework-check`
+}
+
+/**
+ * @summary Check student homework with AI and provide feedback
+ */
+export const checkHomework = async (aiHomeworkCheckInput: AiHomeworkCheckInput, options?: RequestInit): Promise<AiHomeworkCheck> => {
+
+  return customFetch<AiHomeworkCheck>(getCheckHomeworkUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      aiHomeworkCheckInput,)
+  }
+);}
+
+
+
+
+export const getCheckHomeworkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkHomework>>, TError,{data: BodyType<AiHomeworkCheckInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkHomework>>, TError,{data: BodyType<AiHomeworkCheckInput>}, TContext> => {
+
+const mutationKey = ['checkHomework'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkHomework>>, {data: BodyType<AiHomeworkCheckInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkHomework(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckHomeworkMutationResult = NonNullable<Awaited<ReturnType<typeof checkHomework>>>
+    export type CheckHomeworkMutationBody = BodyType<AiHomeworkCheckInput>
+    export type CheckHomeworkMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Check student homework with AI and provide feedback
+ */
+export const useCheckHomework = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkHomework>>, TError,{data: BodyType<AiHomeworkCheckInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkHomework>>,
+        TError,
+        {data: BodyType<AiHomeworkCheckInput>},
+        TContext
+      > => {
+      return useMutation(getCheckHomeworkMutationOptions(options));
+    }
+
+export const getListHomeworkChecksUrl = (params: ListHomeworkChecksParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/ai/homework-checks?${stringifiedParams}` : `/api/ai/homework-checks`
+}
+
+/**
+ * @summary List homework check history for a student
+ */
+export const listHomeworkChecks = async (params: ListHomeworkChecksParams, options?: RequestInit): Promise<AiHomeworkCheck[]> => {
+
+  return customFetch<AiHomeworkCheck[]>(getListHomeworkChecksUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHomeworkChecksQueryKey = (params?: ListHomeworkChecksParams,) => {
+    return [
+    `/api/ai/homework-checks`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListHomeworkChecksQueryOptions = <TData = Awaited<ReturnType<typeof listHomeworkChecks>>, TError = ErrorType<unknown>>(params: ListHomeworkChecksParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHomeworkChecks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHomeworkChecksQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHomeworkChecks>>> = ({ signal }) => listHomeworkChecks(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHomeworkChecks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHomeworkChecksQueryResult = NonNullable<Awaited<ReturnType<typeof listHomeworkChecks>>>
+export type ListHomeworkChecksQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List homework check history for a student
+ */
+
+export function useListHomeworkChecks<TData = Awaited<ReturnType<typeof listHomeworkChecks>>, TError = ErrorType<unknown>>(
+ params: ListHomeworkChecksParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHomeworkChecks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHomeworkChecksQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

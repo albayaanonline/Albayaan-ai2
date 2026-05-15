@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Play, Trophy, Medal, Award, Calendar, BookOpen, Clock, Activity, ArrowRight, User } from "lucide-react";
+import { Play, Trophy, Medal, Award, Calendar, BookOpen, Clock, Activity, ArrowRight, User, Bot, Sparkles, Target, CheckCircle } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
-import { useGetStudentDashboard, useGetRecentActivity, useGetLeaderboard } from "@workspace/api-client-react";
+import { useGetStudentDashboard, useGetRecentActivity, useGetLeaderboard, useListAiLessons } from "@workspace/api-client-react";
 
 export default function Dashboard() {
   const [userId, setUserId] = useState<number>(1);
@@ -28,6 +28,7 @@ export default function Dashboard() {
   const { data: dashboard, isLoading: isLoadingDashboard } = useGetStudentDashboard(userId);
   const { data: activities, isLoading: isLoadingActivities } = useGetRecentActivity();
   const { data: leaderboard, isLoading: isLoadingLeaderboard } = useGetLeaderboard();
+  const { data: recentAiLessons } = useListAiLessons({ studentId: userId });
 
   return (
     <DashboardLayout activePath="/dashboard">
@@ -110,6 +111,53 @@ export default function Dashboard() {
           )}
         </div>
 
+        {/* AI Features Quick Access */}
+        <div>
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> AI Learning Suite</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link href="/ai-tutor">
+              <Card className="glass-card hover:border-primary/50 transition-colors cursor-pointer h-full group">
+                <CardContent className="p-6 flex flex-col h-full">
+                  <Bot className="h-8 w-8 text-primary mb-4 group-hover:scale-110 transition-transform" />
+                  <h3 className="font-bold text-lg mb-2">AI Tutor</h3>
+                  <p className="text-sm text-muted-foreground flex-1 mb-4">Chat and speak with AI language and Quran tutors.</p>
+                  <Button variant="outline" className="w-full border-primary/20 text-primary">Launch Tutor</Button>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/ai-lessons">
+              <Card className="glass-card hover:border-primary/50 transition-colors cursor-pointer h-full group">
+                <CardContent className="p-6 flex flex-col h-full">
+                  <BookOpen className="h-8 w-8 text-blue-500 mb-4 group-hover:scale-110 transition-transform" />
+                  <h3 className="font-bold text-lg mb-2">Lesson Generator</h3>
+                  <p className="text-sm text-muted-foreground flex-1 mb-4">Create instant, custom lessons and quizzes on any topic.</p>
+                  <Button variant="outline" className="w-full border-blue-500/20 text-blue-500">Create Lesson</Button>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/ai-study-plan">
+              <Card className="glass-card hover:border-primary/50 transition-colors cursor-pointer h-full group">
+                <CardContent className="p-6 flex flex-col h-full">
+                  <Target className="h-8 w-8 text-green-500 mb-4 group-hover:scale-110 transition-transform" />
+                  <h3 className="font-bold text-lg mb-2">Study Plan</h3>
+                  <p className="text-sm text-muted-foreground flex-1 mb-4">Generate week-by-week learning roadmaps.</p>
+                  <Button variant="outline" className="w-full border-green-500/20 text-green-500">View Planner</Button>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/ai-homework">
+              <Card className="glass-card hover:border-primary/50 transition-colors cursor-pointer h-full group">
+                <CardContent className="p-6 flex flex-col h-full">
+                  <CheckCircle className="h-8 w-8 text-orange-500 mb-4 group-hover:scale-110 transition-transform" />
+                  <h3 className="font-bold text-lg mb-2">Homework Checker</h3>
+                  <p className="text-sm text-muted-foreground flex-1 mb-4">Get instant grading and feedback on assignments.</p>
+                  <Button variant="outline" className="w-full border-orange-500/20 text-orange-500">Check Work</Button>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {/* Continue Learning */}
@@ -170,6 +218,43 @@ export default function Dashboard() {
                       </Button>
                     </div>
                   ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Recent AI Lessons */}
+            <Card className="glass-card border-blue-500/20">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-blue-500" /> Recent AI Lessons
+                </CardTitle>
+                <Link href="/ai-lessons"><Button variant="ghost" size="sm" className="text-blue-500">View All</Button></Link>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {recentAiLessons?.slice(0, 3).map((lesson) => (
+                    <div key={lesson.id} className="flex items-center gap-4 p-4 rounded-xl bg-secondary/50 border border-border hover:border-blue-500/30 transition-colors">
+                      <div className="bg-background border border-border rounded-lg p-3 text-center">
+                        <BookOpen className="h-5 w-5 text-blue-500" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-foreground">{lesson.topic}</h4>
+                        <div className="flex items-center text-xs text-muted-foreground mt-1 gap-4">
+                          <span>{lesson.subject}</span>
+                          <span>•</span>
+                          <span>{lesson.level}</span>
+                        </div>
+                      </div>
+                      <Link href={`/ai-lessons?id=${lesson.id}`}>
+                        <Button variant="outline" size="sm" className="border-blue-500/50 text-blue-500 hover:bg-blue-500/10">
+                          Review
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+                  {(!recentAiLessons || recentAiLessons.length === 0) && (
+                    <p className="text-sm text-muted-foreground text-center py-4">No AI lessons generated yet. Try generating one!</p>
+                  )}
                 </div>
               </CardContent>
             </Card>

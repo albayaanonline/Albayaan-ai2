@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, User, Video, Home, Settings, LogOut, Menu, X, LayoutDashboard } from "lucide-react";
+import { BookOpen, User, Video, Home, Settings, LogOut, Menu, X, LayoutDashboard, Bot, Sparkles, Target, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface DashboardLayoutProps {
@@ -34,6 +34,13 @@ export default function DashboardLayout({ children, activePath }: DashboardLayou
     { name: "My Courses", path: "/courses", icon: BookOpen },
     { name: "My Teachers", path: "/teachers", icon: User },
     { name: "Live Classroom", path: "/classroom", icon: Video },
+  ];
+  
+  const aiItems = [
+    { name: "AI Tutor", path: "/ai-tutor", icon: Bot },
+    { name: "AI Lessons", path: "/ai-lessons", icon: Sparkles },
+    { name: "Study Plan", path: "/ai-study-plan", icon: Target },
+    { name: "Homework Checker", path: "/ai-homework", icon: CheckCircle },
   ];
 
   if (user?.email === "admin@albayaanonline.com") {
@@ -72,24 +79,50 @@ export default function DashboardLayout({ children, activePath }: DashboardLayou
           </div>
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activePath === item.path;
-            
-            return (
-              <Link key={item.path} href={item.path}>
-                <div className={`flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-colors ${
-                  isActive 
-                    ? 'bg-primary/10 text-primary font-medium' 
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                }`}>
-                  <Icon className={`h-5 w-5 ${isActive ? 'text-primary' : ''}`} />
-                  {item.name}
-                </div>
-              </Link>
-            );
-          })}
+        <nav className="flex-1 px-4 py-6 space-y-6 overflow-y-auto">
+          <div className="space-y-1">
+            <h4 className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Main</h4>
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activePath === item.path;
+              
+              return (
+                <Link key={item.path} href={item.path}>
+                  <div className={`flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-colors ${
+                    isActive 
+                      ? 'bg-primary/10 text-primary font-medium' 
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                  }`}>
+                    <Icon className={`h-5 w-5 ${isActive ? 'text-primary' : ''}`} />
+                    {item.name}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="space-y-1">
+            <h4 className="px-4 text-xs font-semibold text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
+              <Sparkles className="h-3 w-3" /> AI Suite
+            </h4>
+            {aiItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activePath === item.path;
+              
+              return (
+                <Link key={item.path} href={item.path}>
+                  <div className={`flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-colors ${
+                    isActive 
+                      ? 'bg-primary/10 text-primary font-medium' 
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                  }`}>
+                    <Icon className={`h-5 w-5 ${isActive ? 'text-primary' : ''}`} />
+                    {item.name}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
         <div className="p-4 border-t border-border mt-auto">

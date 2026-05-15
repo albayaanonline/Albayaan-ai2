@@ -232,6 +232,142 @@ export interface Testimonial {
   avatarUrl: string | null;
 }
 
+export interface OpenaiConversation {
+  id: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface OpenaiMessage {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface OpenaiConversationInput {
+  title: string;
+}
+
+export interface OpenaiMessageInput {
+  content: string;
+}
+
+export interface OpenaiVoiceMessageInput {
+  /** Base64-encoded audio data */
+  audio: string;
+}
+
+export interface OpenaiConversationWithMessages {
+  id: number;
+  title: string;
+  createdAt: string;
+  messages: OpenaiMessage[];
+}
+
+export type OpenaiImageInputSize = typeof OpenaiImageInputSize[keyof typeof OpenaiImageInputSize];
+
+
+export const OpenaiImageInputSize = {
+  '1024x1024': '1024x1024',
+  '512x512': '512x512',
+  '256x256': '256x256',
+} as const;
+
+export interface OpenaiImageInput {
+  prompt: string;
+  size?: OpenaiImageInputSize;
+}
+
+export interface OpenaiImageOutput {
+  b64_json: string;
+}
+
+export interface OpenaiError {
+  error: string;
+}
+
+export interface AiLesson {
+  id: number;
+  topic: string;
+  subject: string;
+  language: string;
+  content: string;
+  script: string;
+  summary: string;
+  keyPoints: string[];
+  generatedAt: string;
+  studentId: number;
+  teacherPersona?: string;
+}
+
+export interface AiLessonInput {
+  topic: string;
+  subject: string;
+  language: string;
+  studentId: number;
+  teacherPersona?: string;
+  level?: string;
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  explanation: string;
+}
+
+export interface AiQuiz {
+  id: number;
+  lessonId: number;
+  questions: QuizQuestion[];
+  generatedAt: string;
+}
+
+export interface AiStudyPlanInput {
+  studentId: number;
+  subject: string;
+  durationWeeks: number;
+  level?: string;
+  language?: string;
+}
+
+export interface StudyWeek {
+  week: number;
+  topics: string[];
+  goals: string[];
+  estimatedHours: number;
+}
+
+export interface AiStudyPlan {
+  id: number;
+  studentId: number;
+  subject: string;
+  weeks: StudyWeek[];
+  generatedAt: string;
+}
+
+export interface AiHomeworkCheck {
+  id: number;
+  studentId: number;
+  subject: string;
+  question: string;
+  studentAnswer: string;
+  aiScore: number;
+  aiFeedback: string;
+  corrections: string[];
+  checkedAt: string;
+}
+
+export interface AiHomeworkCheckInput {
+  studentId: number;
+  subject: string;
+  question: string;
+  studentAnswer: string;
+  language?: string;
+}
+
 export type ListCoursesParams = {
 category?: string;
 language?: string;
@@ -249,5 +385,13 @@ studentId: number;
 
 export type ListEnrollmentsParams = {
 studentId?: number;
+};
+
+export type ListAiLessonsParams = {
+studentId?: number;
+};
+
+export type ListHomeworkChecksParams = {
+studentId: number;
 };
 

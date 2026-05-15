@@ -469,6 +469,206 @@ export const GetAdminStatsResponse = zod.object({
 
 
 /**
+ * @summary List all conversations
+ */
+export const ListOpenaiConversationsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListOpenaiConversationsResponse = zod.array(ListOpenaiConversationsResponseItem)
+
+
+/**
+ * @summary Create a new conversation
+ */
+export const CreateOpenaiConversationBody = zod.object({
+  "title": zod.string()
+})
+
+
+/**
+ * @summary Get conversation with messages
+ */
+export const GetOpenaiConversationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetOpenaiConversationResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "messages": zod.array(zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Delete a conversation
+ */
+export const DeleteOpenaiConversationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List messages in a conversation
+ */
+export const ListOpenaiMessagesParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListOpenaiMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListOpenaiMessagesResponse = zod.array(ListOpenaiMessagesResponseItem)
+
+
+/**
+ * @summary Send a text message and receive a streaming text response
+ */
+export const SendOpenaiMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SendOpenaiMessageBody = zod.object({
+  "content": zod.string()
+})
+
+
+/**
+ * @summary Send audio and receive a streaming voice response
+ */
+export const SendOpenaiVoiceMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SendOpenaiVoiceMessageBody = zod.object({
+  "audio": zod.string().describe('Base64-encoded audio data')
+})
+
+
+/**
+ * @summary List AI-generated lessons for a student
+ */
+export const ListAiLessonsQueryParams = zod.object({
+  "studentId": zod.coerce.number().optional()
+})
+
+export const ListAiLessonsResponseItem = zod.object({
+  "id": zod.number(),
+  "topic": zod.string(),
+  "subject": zod.string(),
+  "language": zod.string(),
+  "content": zod.string(),
+  "script": zod.string(),
+  "summary": zod.string(),
+  "keyPoints": zod.array(zod.string()),
+  "generatedAt": zod.string(),
+  "studentId": zod.number(),
+  "teacherPersona": zod.string().optional()
+})
+export const ListAiLessonsResponse = zod.array(ListAiLessonsResponseItem)
+
+
+/**
+ * @summary Generate a new AI lesson on a topic
+ */
+export const GenerateAiLessonBody = zod.object({
+  "topic": zod.string(),
+  "subject": zod.string(),
+  "language": zod.string(),
+  "studentId": zod.number(),
+  "teacherPersona": zod.string().optional(),
+  "level": zod.string().optional()
+})
+
+
+/**
+ * @summary Get a specific AI lesson
+ */
+export const GetAiLessonParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetAiLessonResponse = zod.object({
+  "id": zod.number(),
+  "topic": zod.string(),
+  "subject": zod.string(),
+  "language": zod.string(),
+  "content": zod.string(),
+  "script": zod.string(),
+  "summary": zod.string(),
+  "keyPoints": zod.array(zod.string()),
+  "generatedAt": zod.string(),
+  "studentId": zod.number(),
+  "teacherPersona": zod.string().optional()
+})
+
+
+/**
+ * @summary Generate a quiz for a lesson
+ */
+export const GenerateAiQuizParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Generate a personalized study plan
+ */
+export const GenerateStudyPlanBody = zod.object({
+  "studentId": zod.number(),
+  "subject": zod.string(),
+  "durationWeeks": zod.number(),
+  "level": zod.string().optional(),
+  "language": zod.string().optional()
+})
+
+
+/**
+ * @summary Check student homework with AI and provide feedback
+ */
+export const CheckHomeworkBody = zod.object({
+  "studentId": zod.number(),
+  "subject": zod.string(),
+  "question": zod.string(),
+  "studentAnswer": zod.string(),
+  "language": zod.string().optional()
+})
+
+
+/**
+ * @summary List homework check history for a student
+ */
+export const ListHomeworkChecksQueryParams = zod.object({
+  "studentId": zod.coerce.number()
+})
+
+export const ListHomeworkChecksResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.number(),
+  "subject": zod.string(),
+  "question": zod.string(),
+  "studentAnswer": zod.string(),
+  "aiScore": zod.number(),
+  "aiFeedback": zod.string(),
+  "corrections": zod.array(zod.string()),
+  "checkedAt": zod.string()
+})
+export const ListHomeworkChecksResponse = zod.array(ListHomeworkChecksResponseItem)
+
+
+/**
  * @summary List student testimonials
  */
 export const ListTestimonialsResponseItem = zod.object({
