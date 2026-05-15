@@ -1,0 +1,90 @@
+import { useEffect } from "react";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+
+// Import pages (we will create these)
+import Landing from "@/pages/landing";
+import Login from "@/pages/auth/login";
+import Signup from "@/pages/auth/signup";
+import ForgotPassword from "@/pages/auth/forgot-password";
+import OnboardingLanguage from "@/pages/onboarding/language";
+import OnboardingTeacher from "@/pages/onboarding/teacher";
+import OnboardingMethod from "@/pages/onboarding/method";
+import Dashboard from "@/pages/dashboard";
+import Courses from "@/pages/courses";
+import Teachers from "@/pages/teachers";
+import Classroom from "@/pages/classroom";
+import Admin from "@/pages/admin";
+import Pricing from "@/pages/pricing";
+
+const queryClient = new QueryClient();
+
+function ProtectedRoute({ component: Component, adminOnly = false }: { component: any, adminOnly?: boolean }) {
+  const [, setLocation] = useLocation();
+  
+  useEffect(() => {
+    const userStr = localStorage.getItem("albayaan_user");
+    if (!userStr) {
+      setLocation("/auth/login");
+      return;
+    }
+    
+    try {
+      const user = JSON.parse(userStr);
+      if (adminOnly && user.email !== "admin@albayaanonline.com") {
+        setLocation("/dashboard");
+      }
+    } catch (e) {
+      setLocation("/auth/login");
+    }
+  }, [setLocation, adminOnly]);
+
+  return <Component />;
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Landing} />
+      <Route path="/auth/login" component={Login} />
+      <Route path="/auth/signup" component={Signup} />
+      <Route path="/auth/forgot-password" component={ForgotPassword} />
+      
+      <Route path="/onboarding/language" component={OnboardingLanguage} />
+      <Route path="/onboarding/teacher" component={OnboardingTeacher} />
+      <Route path="/onboarding/method" component={OnboardingMethod} />
+      
+      <Route path="/dashboard"><ProtectedRoute component={Dashboard} /></Route>
+      <Route path="/courses" component={Courses} />
+      <Route path="/teachers" component={Teachers} />
+      <Route path="/classroom"><ProtectedRoute component={Classroom} /></Route>
+      <Route path="/admin"><ProtectedRoute component={Admin} adminOnly={true} /></Route>
+      
+      <Route path="/pricing" component={Pricing} />
+      
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  useEffect(() => {
+    document.documentElement.classList.add('dark');
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

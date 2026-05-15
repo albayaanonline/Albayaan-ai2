@@ -1,0 +1,50 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "GUVyp5WfqvvgYK0HzeB8J"
+uri = "file://artifacts/albayaan/public/images/teacher-english.png"
+type = "image"
+title = "English Teacher Female"
+
+[[generated]]
+id = "Os2bvI7YI9yHCtBjParpL"
+uri = "file://artifacts/albayaan/public/images/teacher-quran.png"
+type = "image"
+title = "Quran Teacher Male"
+
+[[generated]]
+id = "mrDvvrUlRbNxXAW_rUDKM"
+uri = "file://artifacts/albayaan/public/images/teacher-business.png"
+type = "image"
+title = "Business Teacher Male"
+
+[[generated]]
+id = "qkGwVtPHMfpWga7p3xvbW"
+uri = "file://artifacts/albayaan/public/images/teacher-programming.png"
+type = "image"
+title = "Programming Teacher Female"
+
+[[generated]]
+id = "IA4p3AxRNboImwdiD-5jv"
+uri = "file://artifacts/albayaan/public/images/teacher-design.png"
+type = "image"
+title = "Graphic Design Teacher"
+
+[[generated]]
+id = "r4bQEefHLz4J3IgJd3wR3"
+uri = "file://artifacts/albayaan/public/images/hero-bg.png"
+type = "image"
+title = "Hero Background Space"
+
+[[generated]]
+id = "q-NZW4sj9ubvlpTVcpHEq"
+uri = "file://artifacts/albayaan/public/images/course-language.png"
+type = "image"
+title = "Language Course Thumbnail"
+
+[[generated]]
+id = "Hc5FuPxMVdb8a4LMt8zDH"
+uri = "file://artifacts/albayaan/public/images/course-tech.png"
+type = "image"
+title = "Tech Course Thumbnail"
