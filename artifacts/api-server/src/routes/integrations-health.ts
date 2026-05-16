@@ -18,6 +18,7 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router = Router();
 
+
 router.get("/integrations/status", (_req, res) => {
   const openaiCfg = getOpenAIConfig();
   const elevenLabsCfg = getElevenLabsConfig();
@@ -81,19 +82,22 @@ router.post("/integrations/test/elevenlabs", async (req, res) => {
       return res.status(503).json({ ok: false, integration: "elevenlabs", error: "ELEVENLABS_API_KEY not configured", latencyMs: Date.now() - start });
     }
 
-    const response = await fetch(`${config.baseUrl}/user`, {
+    // Use voices endpoint — requires no special permissions beyond basic API access
+    const response = await fetch(`${config.baseUrl}/voices`, {
       headers: { "xi-api-key": config.key },
     });
 
     if (!response.ok) {
-      return res.status(response.status).json({ ok: false, integration: "elevenlabs", error: `HTTP ${response.status}`, latencyMs: Date.now() - start });
+      const detail = await response.text();
+      return res.status(response.status).json({ ok: false, integration: "elevenlabs", error: `HTTP ${response.status}`, detail, latencyMs: Date.now() - start });
     }
 
-    const data = await response.json() as { xi_api_key?: string; subscription?: { tier: string; character_count: number; character_limit: number } };
+    const data = await response.json() as { voices: Array<{ voice_id: string; name: string }> };
     return res.json({
       ok: true,
       integration: "elevenlabs",
-      subscription: data.subscription ?? null,
+      voiceCount: data.voices?.length ?? 0,
+      sampleVoices: (data.voices ?? []).slice(0, 3).map(v => v.name),
       latencyMs: Date.now() - start,
     });
   } catch (err) {

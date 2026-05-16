@@ -10,7 +10,8 @@ export interface ApiConfig {
 }
 
 function requireEnv(key: string): string | undefined {
-  return process.env[key] ?? undefined;
+  const val = process.env[key];
+  return val ? val.trim() : undefined;
 }
 
 export function getElevenLabsConfig(): ApiConfig {
