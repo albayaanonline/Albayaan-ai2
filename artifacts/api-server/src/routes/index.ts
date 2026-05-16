@@ -8,6 +8,10 @@ import dashboardRouter from "./dashboard";
 import plansRouter from "./plans";
 import openaiRouter from "./openai";
 import aiContentRouter from "./ai-content";
+import elevenLabsRouter from "./elevenlabs";
+import heygenRouter from "./heygen";
+import didRouter from "./did";
+import integrationsHealthRouter from "./integrations-health";
 
 const router: IRouter = Router();
 
@@ -20,5 +24,9 @@ router.use(dashboardRouter);
 router.use(plansRouter);
 router.use(openaiRouter);
 router.use(aiContentRouter);
+router.use(elevenLabsRouter);
+router.use(heygenRouter);
+router.use(didRouter);
+router.use(integrationsHealthRouter);
 
 export default router;
