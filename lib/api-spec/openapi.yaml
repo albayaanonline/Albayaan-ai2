@@ -3,13 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Albayaan AI College Payment System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: plans
+    description: Subscription plan operations
+  - name: payments
+    description: Payment operations
+  - name: students
+    description: Student account operations
+  - name: admin
+    description: Admin management operations
+  - name: invoices
+    description: Invoice and receipt operations
 paths:
   /healthz:
     get:
@@ -24,6 +34,373 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List subscription plans
+      description: Returns all available subscription plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+
+  /plans/{id}:
+    get:
+      operationId: getPlan
+      tags: [plans]
+      summary: Get a subscription plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Plan details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+        "404":
+          description: Not found
+
+  /students:
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create or register a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Student details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}/subscription:
+    get:
+      operationId: getStudentSubscription
+      tags: [students]
+      summary: Get student's active subscription
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Subscription info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "404":
+          description: No active subscription
+
+  /payments/initiate:
+    post:
+      operationId: initiatePayment
+      tags: [payments]
+      summary: Initiate a payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "200":
+          description: Payment initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentInitResponse"
+        "400":
+          description: Invalid request
+
+  /payments/verify:
+    post:
+      operationId: verifyPayment
+      tags: [payments]
+      summary: Verify and confirm a payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentVerifyInput"
+      responses:
+        "200":
+          description: Payment verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          description: Verification failed
+
+  /payments/transactions:
+    get:
+      operationId: listTransactions
+      tags: [payments]
+      summary: List transactions for a student
+      parameters:
+        - name: studentId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /payments/transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [payments]
+      summary: Get a single transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Transaction details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+
+  /payments/stats:
+    get:
+      operationId: getPaymentStats
+      tags: [payments]
+      summary: Get payment statistics summary
+      responses:
+        "200":
+          description: Payment statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentStats"
+
+  /payments/recent:
+    get:
+      operationId: getRecentPayments
+      tags: [payments]
+      summary: Get recent payment activity
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recent payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /invoices/{transactionId}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get invoice data for a transaction
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Invoice data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "404":
+          description: Not found
+
+  /admin/payments:
+    get:
+      operationId: adminListPayments
+      tags: [admin]
+      summary: Admin - list all payments
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: method
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated list of all payments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPaymentList"
+
+  /admin/stats:
+    get:
+      operationId: adminGetStats
+      tags: [admin]
+      summary: Admin - get comprehensive stats
+      responses:
+        "200":
+          description: Admin statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/students:
+    get:
+      operationId: adminListStudents
+      tags: [admin]
+      summary: Admin - list all students
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated list of students
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStudentList"
+
+  /admin/payments/{id}/status:
+    patch:
+      operationId: adminUpdatePaymentStatus
+      tags: [admin]
+      summary: Admin - update payment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentStatusUpdate"
+      responses:
+        "200":
+          description: Updated transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +411,331 @@ components:
       required:
         - status
 
+    Plan:
+      type: object
+      required: [id, name, description, monthlyPrice, yearlyPrice, features, isPopular]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        monthlyPrice:
+          type: number
+        yearlyPrice:
+          type: number
+        currency:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        isPopular:
+          type: boolean
+        maxCourses:
+          type: ["integer", "null"]
+        badge:
+          type: ["string", "null"]
+
+    StudentInput:
+      type: object
+      required: [name, email, phone]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        studentId:
+          type: ["string", "null"]
+
+    StudentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        isPremium:
+          type: boolean
+
+    Student:
+      type: object
+      required: [id, name, email, phone, isPremium, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        studentId:
+          type: ["string", "null"]
+        isPremium:
+          type: boolean
+        premiumExpiresAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    Subscription:
+      type: object
+      required: [id, studentId, planId, planName, billingCycle, status, startDate, endDate]
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        planId:
+          type: string
+        planName:
+          type: string
+        billingCycle:
+          type: string
+        status:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+
+    PaymentInput:
+      type: object
+      required: [studentId, planId, billingCycle, paymentMethod, phoneNumber]
+      properties:
+        studentId:
+          type: string
+        planId:
+          type: string
+        billingCycle:
+          type: string
+          enum: [monthly, yearly]
+        paymentMethod:
+          type: string
+          enum: [evc_plus, zaad, sahal, premier_bank]
+        phoneNumber:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+
+    PaymentInitResponse:
+      type: object
+      required: [transactionId, status, message, referenceCode]
+      properties:
+        transactionId:
+          type: string
+        status:
+          type: string
+        message:
+          type: string
+        referenceCode:
+          type: string
+        expiresAt:
+          type: ["string", "null"]
+
+    PaymentVerifyInput:
+      type: object
+      required: [transactionId, referenceCode]
+      properties:
+        transactionId:
+          type: string
+        referenceCode:
+          type: string
+        otp:
+          type: ["string", "null"]
+
+    Transaction:
+      type: object
+      required: [id, studentId, planId, planName, amount, currency, paymentMethod, status, createdAt]
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: ["string", "null"]
+        studentEmail:
+          type: ["string", "null"]
+        planId:
+          type: string
+        planName:
+          type: string
+        billingCycle:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        paymentMethod:
+          type: string
+        phoneNumber:
+          type: ["string", "null"]
+        referenceCode:
+          type: ["string", "null"]
+        status:
+          type: string
+        failureReason:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+
+    PaymentStats:
+      type: object
+      required: [totalRevenue, totalTransactions, successfulTransactions, failedTransactions, activeSubscriptions]
+      properties:
+        totalRevenue:
+          type: number
+        totalTransactions:
+          type: integer
+        successfulTransactions:
+          type: integer
+        failedTransactions:
+          type: integer
+        pendingTransactions:
+          type: integer
+        activeSubscriptions:
+          type: integer
+        revenueByMethod:
+          type: array
+          items:
+            $ref: "#/components/schemas/RevenueByMethod"
+        revenueByPlan:
+          type: array
+          items:
+            $ref: "#/components/schemas/RevenueByPlan"
+
+    RevenueByMethod:
+      type: object
+      required: [method, amount, count]
+      properties:
+        method:
+          type: string
+        amount:
+          type: number
+        count:
+          type: integer
+
+    RevenueByPlan:
+      type: object
+      required: [planName, amount, count]
+      properties:
+        planName:
+          type: string
+        amount:
+          type: number
+        count:
+          type: integer
+
+    Invoice:
+      type: object
+      required: [invoiceNumber, issuedAt, studentName, studentEmail, planName, billingCycle, amount, currency, paymentMethod, status]
+      properties:
+        invoiceNumber:
+          type: string
+        issuedAt:
+          type: string
+        studentName:
+          type: string
+        studentEmail:
+          type: string
+        studentPhone:
+          type: ["string", "null"]
+        studentId:
+          type: ["string", "null"]
+        planName:
+          type: string
+        billingCycle:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        paymentMethod:
+          type: string
+        referenceCode:
+          type: ["string", "null"]
+        status:
+          type: string
+        subscriptionStartDate:
+          type: ["string", "null"]
+        subscriptionEndDate:
+          type: ["string", "null"]
+
+    AdminPaymentList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AdminStudentList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Student"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AdminStats:
+      type: object
+      required: [totalStudents, premiumStudents, totalRevenue, monthlyRevenue, totalTransactions]
+      properties:
+        totalStudents:
+          type: integer
+        premiumStudents:
+          type: integer
+        totalRevenue:
+          type: number
+        monthlyRevenue:
+          type: number
+        totalTransactions:
+          type: integer
+        successRate:
+          type: number
+        topPlan:
+          type: ["string", "null"]
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+
+    PaymentStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [completed, failed, pending, refunded]
+        failureReason:
+          type: ["string", "null"]
