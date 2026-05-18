@@ -3,6 +3,8 @@
  * Do not edit manually.
  * Api
  * Albayaan AI College Payment System API
+ * Albayaan Online - AI-Powered Educational Platform API
+65978a1dd28f1573cfab8ea4812f26c028c063f9
  * OpenAPI spec version: 0.1.0
  */
 
@@ -17,4 +19,16 @@ export interface Student {
   /** @nullable */
   premiumExpiresAt?: string | null;
   createdAt: string;
+  id: number;
+  name: string;
+  email: string;
+  language: string;
+  plan: string;
+  xp: number;
+  streak: number;
+  joinedAt: string;
+  /** @nullable */
+  avatarUrl?: string | null;
+  /** @nullable */
+  rank?: number | null;
 }

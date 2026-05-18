@@ -4,6 +4,7 @@ info:
   title: Api
   version: 0.1.0
   description: Albayaan AI College Payment System API
+  description: Albayaan Online - AI-Powered Educational Platform API
 servers:
   - url: /api
     description: Base API path
@@ -20,6 +21,26 @@ tags:
     description: Admin management operations
   - name: invoices
     description: Invoice and receipt operations
+  - name: auth
+    description: Authentication operations
+  - name: teachers
+    description: AI Teacher operations
+  - name: courses
+    description: Course operations
+  - name: students
+    description: Student operations
+  - name: sessions
+    description: Learning session operations
+  - name: dashboard
+    description: Dashboard and analytics
+  - name: admin
+    description: Admin panel operations
+  - name: plans
+    description: Subscription plan operations
+  - name: openai
+    description: OpenAI AI chat and audio operations
+  - name: ai
+    description: AI-powered content generation
 paths:
   /healthz:
     get:
@@ -34,7 +55,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-
   /plans:
     get:
       operationId: listPlans
@@ -44,6 +64,14 @@ paths:
       responses:
         "200":
           description: List of plans
+  /teachers:
+    get:
+      operationId: listTeachers
+      tags: [teachers]
+      summary: List all AI teachers
+      responses:
+        "200":
+          description: List of teachers
           content:
             application/json:
               schema:
@@ -56,6 +84,13 @@ paths:
       operationId: getPlan
       tags: [plans]
       summary: Get a subscription plan
+                  $ref: "#/components/schemas/Teacher"
+
+  /teachers/{id}:
+    get:
+      operationId: getTeacher
+      tags: [teachers]
+      summary: Get a specific AI teacher
       parameters:
         - name: id
           in: path
@@ -77,6 +112,146 @@ paths:
       operationId: createStudent
       tags: [students]
       summary: Create or register a student
+            type: integer
+      responses:
+        "200":
+          description: Teacher details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Teacher"
+        "404":
+          description: Not found
+
+  /teachers/featured:
+    get:
+      operationId: getFeaturedTeachers
+      tags: [teachers]
+      summary: Get featured AI teachers for homepage
+      responses:
+        "200":
+          description: Featured teachers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Teacher"
+
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List all courses
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
+        - name: teacherId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a new course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/{id}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get a specific course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "404":
+          description: Not found
+
+  /courses/categories:
+    get:
+      operationId: getCourseCategories
+      tags: [courses]
+      summary: Get all course categories with counts
+      responses:
+        "200":
+          description: Categories with counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseCategory"
+
+  /courses/featured:
+    get:
+      operationId: getFeaturedCourses
+      tags: [courses]
+      summary: Get featured courses for homepage
+      responses:
+        "200":
+          description: Featured courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students (admin)
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Register a new student
       requestBody:
         required: true
         content:
@@ -96,12 +271,14 @@ paths:
       operationId: getStudent
       tags: [students]
       summary: Get student details
+      summary: Get a specific student
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+            type: integer
       responses:
         "200":
           description: Student details
@@ -115,12 +292,17 @@ paths:
       operationId: updateStudent
       tags: [students]
       summary: Update student details
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student profile
       parameters:
         - name: id
           in: path
           required: true
           schema:
-            type: string
+            type: strin
+            type: integer
       requestBody:
         required: true
         content:
@@ -134,7 +316,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Student"
-
   /students/{id}/subscription:
     get:
       operationId: getStudentSubscription
@@ -217,11 +398,24 @@ paths:
         - name: limit
           in: query
           required: false
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List learning sessions
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: teacherId
+          in: query
           schema:
             type: integer
       responses:
         "200":
           description: List of transactions
+          description: List of sessions
           content:
             application/json:
               schema:
@@ -234,6 +428,30 @@ paths:
       operationId: getTransaction
       tags: [payments]
       summary: Get a single transaction
+                  $ref: "#/components/schemas/LearningSession"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new learning session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningSession"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a specific session
       parameters:
         - name: id
           in: path
@@ -272,11 +490,30 @@ paths:
         - name: limit
           in: query
           required: false
+            type: integer
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningSession"
+
+  /sessions/upcoming:
+    get:
+      operationId: getUpcomingSessions
+      tags: [sessions]
+      summary: Get upcoming sessions for a student
+      parameters:
+        - name: studentId
+          in: query
+          required: true
           schema:
             type: integer
       responses:
         "200":
           description: Recent payments
+          description: Upcoming sessions
           content:
             application/json:
               schema:
@@ -329,6 +566,93 @@ paths:
         - name: limit
           in: query
           required: false
+                  $ref: "#/components/schemas/LearningSession"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get platform-wide dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/student/{studentId}:
+    get:
+      operationId: getStudentDashboard
+      tags: [dashboard]
+      summary: Get student-specific dashboard data
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentDashboard"
+
+  /dashboard/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [dashboard]
+      summary: Get student leaderboard rankings
+      responses:
+        "200":
+          description: Leaderboard data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent platform activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List subscription plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+
+  /enrollments:
+    get:
+      operationId: listEnrollments
+      tags: [courses]
+      summary: List enrollments
+      parameters:
+        - name: studentId
+          in: query
           schema:
             type: integer
       responses:
@@ -344,6 +668,36 @@ paths:
       operationId: adminGetStats
       tags: [admin]
       summary: Admin - get comprehensive stats
+          description: List of enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Enrollment"
+    post:
+      operationId: createEnrollment
+      tags: [courses]
+      summary: Enroll in a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnrollmentInput"
+      responses:
+        "201":
+          description: Created enrollment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin panel statistics
       responses:
         "200":
           description: Admin statistics
@@ -351,7 +705,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AdminStats"
-
   /admin/students:
     get:
       operationId: adminListStudents
@@ -387,6 +740,24 @@ paths:
           required: true
           schema:
             type: string
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
       requestBody:
         required: true
         content:
@@ -400,6 +771,268 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Transaction"
+              $ref: "#/components/schemas/OpenaiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  /openai/conversations/{id}/voice-messages:
+    post:
+      operationId: sendOpenaiVoiceMessage
+      tags: [openai]
+      summary: Send audio and receive a streaming voice response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiVoiceMessageInput"
+      responses:
+        "200":
+          description: SSE stream of transcript and audio chunks
+          content:
+            text/event-stream: {}
+
+  /ai/lessons:
+    get:
+      operationId: listAiLessons
+      tags: [ai]
+      summary: List AI-generated lessons for a student
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of AI lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiLesson"
+    post:
+      operationId: generateAiLesson
+      tags: [ai]
+      summary: Generate a new AI lesson on a topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiLessonInput"
+      responses:
+        "201":
+          description: Generated lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiLesson"
+
+  /ai/lessons/{id}:
+    get:
+      operationId: getAiLesson
+      tags: [ai]
+      summary: Get a specific AI lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiLesson"
+
+  /ai/lessons/{id}/quiz:
+    post:
+      operationId: generateAiQuiz
+      tags: [ai]
+      summary: Generate a quiz for a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Generated quiz
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiQuiz"
+
+  /ai/study-plan:
+    post:
+      operationId: generateStudyPlan
+      tags: [ai]
+      summary: Generate a personalized study plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiStudyPlanInput"
+      responses:
+        "201":
+          description: Generated study plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiStudyPlan"
+
+  /ai/homework-check:
+    post:
+      operationId: checkHomework
+      tags: [ai]
+      summary: Check student homework with AI and provide feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiHomeworkCheckInput"
+      responses:
+        "201":
+          description: Homework check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiHomeworkCheck"
+
+  /ai/homework-checks:
+    get:
+      operationId: listHomeworkChecks
+      tags: [ai]
+      summary: List homework check history for a student
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of homework checks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiHomeworkCheck"
+
+  /testimonials:
+    get:
+      operationId: listTestimonials
+      tags: [dashboard]
+      summary: List student testimonials
+      responses:
+        "200":
+          description: List of testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
 
 components:
   schemas:
@@ -410,7 +1043,6 @@ components:
           type: string
       required:
         - status
-
     Plan:
       type: object
       required: [id, name, description, monthlyPrice, yearlyPrice, features, isPopular]
@@ -441,6 +1073,134 @@ components:
     StudentInput:
       type: object
       required: [name, email, phone]
+    Teacher:
+      type: object
+      required: [id, name, subject, languages, rating, experience, avatarUrl, bio, learningMethods, isFeatured]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        subject:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+        experience:
+          type: string
+        avatarUrl:
+          type: string
+        bio:
+          type: string
+        learningMethods:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        totalStudents:
+          type: integer
+        reviewCount:
+          type: integer
+
+    Course:
+      type: object
+      required: [id, title, description, category, language, teacherId, teacherName, duration, level, price, thumbnailUrl, isFeatured]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        language:
+          type: string
+        teacherId:
+          type: integer
+        teacherName:
+          type: string
+        duration:
+          type: string
+        level:
+          type: string
+        price:
+          type: number
+        thumbnailUrl:
+          type: string
+        isFeatured:
+          type: boolean
+        enrolledCount:
+          type: integer
+        rating:
+          type: number
+
+    CourseInput:
+      type: object
+      required: [title, description, category, language, teacherId, duration, level, price]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        language:
+          type: string
+        teacherId:
+          type: integer
+        duration:
+          type: string
+        level:
+          type: string
+        price:
+          type: number
+        thumbnailUrl:
+          type: ["string", "null"]
+
+    CourseCategory:
+      type: object
+      required: [name, count, icon]
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        icon:
+          type: string
+
+    Student:
+      type: object
+      required: [id, name, email, language, plan, xp, streak, joinedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        language:
+          type: string
+        plan:
+          type: string
+        xp:
+          type: integer
+        streak:
+          type: integer
+        joinedAt:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        rank:
+          type: ["integer", "null"]
+
+    StudentInput:
+      type: object
+      required: [name, email, language]
       properties:
         name:
           type: string
@@ -451,6 +1211,10 @@ components:
         studentId:
           type: ["string", "null"]
 
+        language:
+          type: string
+        plan:
+          type: string
     StudentUpdate:
       type: object
       properties:
@@ -705,10 +1469,183 @@ components:
         page:
           type: integer
         limit:
+        language:
+          type: string
+        plan:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    LearningSession:
+      type: object
+      required: [id, studentId, teacherId, teacherName, courseId, courseTitle, method, scheduledAt, status, durationMinutes]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        teacherId:
+          type: integer
+        teacherName:
+          type: string
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        method:
+          type: string
+          enum: [video_call, voice_call, video_lesson, prepared_course]
+        scheduledAt:
+          type: string
+        status:
+          type: string
+          enum: [upcoming, in_progress, completed, cancelled]
+        durationMinutes:
+          type: integer
+
+    SessionInput:
+      type: object
+      required: [studentId, teacherId, courseId, method, scheduledAt, durationMinutes]
+      properties:
+        studentId:
+          type: integer
+        teacherId:
+          type: integer
+        courseId:
+          type: integer
+        method:
+          type: string
+          enum: [video_call, voice_call, video_lesson, prepared_course]
+        scheduledAt:
+          type: string
+        durationMinutes:
+          type: integer
+
+    DashboardStats:
+      type: object
+      required: [totalStudents, totalTeachers, totalCourses, totalSessions, activeSessions, revenue]
+      properties:
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        totalCourses:
+          type: integer
+        totalSessions:
+          type: integer
+        activeSessions:
+          type: integer
+        revenue:
+          type: number
+
+    StudentDashboard:
+      type: object
+      required: [student, enrolledCourses, completedLessons, xp, streak, upcomingSessions, certificates, rank]
+      properties:
+        student:
+          $ref: "#/components/schemas/Student"
+        enrolledCourses:
+          type: integer
+        completedLessons:
+          type: integer
+        xp:
+          type: integer
+        streak:
+          type: integer
+        upcomingSessions:
+          type: integer
+        certificates:
+          type: integer
+        rank:
+          type: integer
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, studentId, studentName, xp, streak, avatarUrl]
+      properties:
+        rank:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        xp:
+          type: integer
+        streak:
+          type: integer
+        avatarUrl:
+          type: ["string", "null"]
+
+    ActivityItem:
+      type: object
+      required: [id, type, message, timestamp, studentName]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+        studentName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    Plan:
+      type: object
+      required: [id, name, price, billingPeriod, features, isFeatured]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        billingPeriod:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        maxTeachers:
+          type: ["integer", "null"]
+        maxSessions:
+          type: ["integer", "null"]
+
+    Enrollment:
+      type: object
+      required: [id, studentId, courseId, courseTitle, enrolledAt, progress]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        enrolledAt:
+          type: string
+        progress:
+          type: integer
+        completedAt:
+          type: ["string", "null"]
+
+    EnrollmentInput:
+      type: object
+      required: [studentId, courseId]
+      properties:
+        studentId:
+          type: integer
+        courseId:
           type: integer
 
     AdminStats:
-      type: object
+      type: objec
       required: [totalStudents, premiumStudents, totalRevenue, monthlyRevenue, totalTransactions]
       properties:
         totalStudents:
@@ -739,3 +1676,303 @@ components:
           enum: [completed, failed, pending, refunded]
         failureReason:
           type: ["string", "null"]
+      required: [totalStudents, totalTeachers, totalCourses, totalRevenue, activeSubscriptions, newStudentsThisMonth, sessionsThisMonth]
+      properties:
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        totalCourses:
+          type: integer
+        totalRevenue:
+          type: number
+        activeSubscriptions:
+          type: integer
+        newStudentsThisMonth:
+          type: integer
+        sessionsThisMonth:
+          type: integer
+
+    Testimonial:
+      type: object
+      required: [id, studentName, studentCountry, content, rating, course, avatarUrl]
+      properties:
+        id:
+          type: integer
+        studentName:
+          type: string
+        studentCountry:
+          type: string
+        content:
+          type: string
+        rating:
+          type: integer
+        course:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    OpenaiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    OpenaiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    OpenaiVoiceMessageInput:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+      required:
+        - audio
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    OpenaiImageInput:
+      type: object
+      properties:
+        prompt:
+          type: string
+        size:
+          type: string
+          enum: ["1024x1024", "512x512", "256x256"]
+      required:
+        - prompt
+    OpenaiImageOutput:
+      type: object
+      properties:
+        b64_json:
+          type: string
+      required:
+        - b64_json
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    AiLesson:
+      type: object
+      required: [id, topic, subject, language, content, script, summary, keyPoints, generatedAt, studentId]
+      properties:
+        id:
+          type: integer
+        topic:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+        content:
+          type: string
+        script:
+          type: string
+        summary:
+          type: string
+        keyPoints:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+        studentId:
+          type: integer
+        teacherPersona:
+          type: string
+
+    AiLessonInput:
+      type: object
+      required: [topic, subject, language, studentId]
+      properties:
+        topic:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+        studentId:
+          type: integer
+        teacherPersona:
+          type: string
+        level:
+          type: string
+
+    AiQuiz:
+      type: object
+      required: [id, lessonId, questions, generatedAt]
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        generatedAt:
+          type: string
+
+    QuizQuestion:
+      type: object
+      required: [question, options, correctAnswer, explanation]
+      properties:
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: integer
+        explanation:
+          type: string
+
+    AiStudyPlanInput:
+      type: object
+      required: [studentId, subject, durationWeeks]
+      properties:
+        studentId:
+          type: integer
+        subject:
+          type: string
+        durationWeeks:
+          type: integer
+        level:
+          type: string
+        language:
+          type: string
+
+    AiStudyPlan:
+      type: object
+      required: [id, studentId, subject, weeks, generatedAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subject:
+          type: string
+        weeks:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyWeek"
+        generatedAt:
+          type: string
+
+    StudyWeek:
+      type: object
+      required: [week, topics, goals, estimatedHours]
+      properties:
+        week:
+          type: integer
+        topics:
+          type: array
+          items:
+            type: string
+        goals:
+          type: array
+          items:
+            type: string
+        estimatedHours:
+          type: number
+
+    AiHomeworkCheck:
+      type: object
+      required: [id, studentId, subject, question, studentAnswer, aiScore, aiFeedback, corrections, checkedAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subject:
+          type: string
+        question:
+          type: string
+        studentAnswer:
+          type: string
+        aiScore:
+          type: integer
+        aiFeedback:
+          type: string
+        corrections:
+          type: array
+          items:
+            type: string
+        checkedAt:
+          type: string
+
+    AiHomeworkCheckInput:
+      type: object
+      required: [studentId, subject, question, studentAnswer]
+      properties:
+        studentId:
+          type: integer
+        subject:
+          type: string
+        question:
+          type: string
+        studentAnswer:
+          type: string
+        language:
+          type: string

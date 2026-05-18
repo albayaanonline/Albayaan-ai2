@@ -3,6 +3,7 @@
  * Do not edit manually.
  * Api
  * Albayaan AI College Payment System API
+ * Albayaan Online - AI-Powered Educational Platform API
  * OpenAPI spec version: 0.1.0
  */
 import * as zod from 'zod';
@@ -32,6 +33,410 @@ export const ListPlansResponseItem = zod.object({
   "isPopular": zod.boolean(),
   "maxCourses": zod.number().nullish(),
   "badge": zod.string().nullish()
+ * @summary List all AI teachers
+ */
+export const ListTeachersResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "subject": zod.string(),
+  "languages": zod.array(zod.string()),
+  "rating": zod.number(),
+  "experience": zod.string(),
+  "avatarUrl": zod.string(),
+  "bio": zod.string(),
+  "learningMethods": zod.array(zod.string()),
+  "isFeatured": zod.boolean(),
+  "totalStudents": zod.number().optional(),
+  "reviewCount": zod.number().optional()
+})
+export const ListTeachersResponse = zod.array(ListTeachersResponseItem)
+
+
+/**
+ * @summary Get a specific AI teacher
+ */
+export const GetTeacherParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetTeacherResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "subject": zod.string(),
+  "languages": zod.array(zod.string()),
+  "rating": zod.number(),
+  "experience": zod.string(),
+  "avatarUrl": zod.string(),
+  "bio": zod.string(),
+  "learningMethods": zod.array(zod.string()),
+  "isFeatured": zod.boolean(),
+  "totalStudents": zod.number().optional(),
+  "reviewCount": zod.number().optional()
+})
+
+
+/**
+ * @summary Get featured AI teachers for homepage
+ */
+export const GetFeaturedTeachersResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "subject": zod.string(),
+  "languages": zod.array(zod.string()),
+  "rating": zod.number(),
+  "experience": zod.string(),
+  "avatarUrl": zod.string(),
+  "bio": zod.string(),
+  "learningMethods": zod.array(zod.string()),
+  "isFeatured": zod.boolean(),
+  "totalStudents": zod.number().optional(),
+  "reviewCount": zod.number().optional()
+})
+export const GetFeaturedTeachersResponse = zod.array(GetFeaturedTeachersResponseItem)
+
+
+/**
+ * @summary List all courses
+ */
+export const ListCoursesQueryParams = zod.object({
+  "category": zod.coerce.string().optional(),
+  "language": zod.coerce.string().optional(),
+  "teacherId": zod.coerce.number().optional()
+})
+
+export const ListCoursesResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "language": zod.string(),
+  "teacherId": zod.number(),
+  "teacherName": zod.string(),
+  "duration": zod.string(),
+  "level": zod.string(),
+  "price": zod.number(),
+  "thumbnailUrl": zod.string(),
+  "isFeatured": zod.boolean(),
+  "enrolledCount": zod.number().optional(),
+  "rating": zod.number().optional()
+})
+export const ListCoursesResponse = zod.array(ListCoursesResponseItem)
+
+
+/**
+ * @summary Create a new course
+ */
+export const CreateCourseBody = zod.object({
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "language": zod.string(),
+  "teacherId": zod.number(),
+  "duration": zod.string(),
+  "level": zod.string(),
+  "price": zod.number(),
+  "thumbnailUrl": zod.string().nullish()
+})
+
+
+/**
+ * @summary Get a specific course
+ */
+export const GetCourseParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetCourseResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "language": zod.string(),
+  "teacherId": zod.number(),
+  "teacherName": zod.string(),
+  "duration": zod.string(),
+  "level": zod.string(),
+  "price": zod.number(),
+  "thumbnailUrl": zod.string(),
+  "isFeatured": zod.boolean(),
+  "enrolledCount": zod.number().optional(),
+  "rating": zod.number().optional()
+})
+
+
+/**
+ * @summary Get all course categories with counts
+ */
+export const GetCourseCategoriesResponseItem = zod.object({
+  "name": zod.string(),
+  "count": zod.number(),
+  "icon": zod.string()
+})
+export const GetCourseCategoriesResponse = zod.array(GetCourseCategoriesResponseItem)
+
+
+/**
+ * @summary Get featured courses for homepage
+ */
+export const GetFeaturedCoursesResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "language": zod.string(),
+  "teacherId": zod.number(),
+  "teacherName": zod.string(),
+  "duration": zod.string(),
+  "level": zod.string(),
+  "price": zod.number(),
+  "thumbnailUrl": zod.string(),
+  "isFeatured": zod.boolean(),
+  "enrolledCount": zod.number().optional(),
+  "rating": zod.number().optional()
+})
+export const GetFeaturedCoursesResponse = zod.array(GetFeaturedCoursesResponseItem)
+
+
+/**
+ * @summary List all students (admin)
+ */
+export const ListStudentsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "language": zod.string(),
+  "plan": zod.string(),
+  "xp": zod.number(),
+  "streak": zod.number(),
+  "joinedAt": zod.string(),
+  "avatarUrl": zod.string().nullish(),
+  "rank": zod.number().nullish()
+})
+export const ListStudentsResponse = zod.array(ListStudentsResponseItem)
+
+
+/**
+ * @summary Register a new student
+ */
+export const CreateStudentBody = zod.object({
+  "name": zod.string(),
+  "email": zod.string(),
+  "language": zod.string(),
+  "plan": zod.string().optional()
+})
+
+
+/**
+ * @summary Get a specific student
+ */
+export const GetStudentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetStudentResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "language": zod.string(),
+  "plan": zod.string(),
+  "xp": zod.number(),
+  "streak": zod.number(),
+  "joinedAt": zod.string(),
+  "avatarUrl": zod.string().nullish(),
+  "rank": zod.number().nullish()
+})
+
+
+/**
+ * @summary Update student profile
+ */
+export const UpdateStudentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateStudentBody = zod.object({
+  "name": zod.string().optional(),
+  "language": zod.string().optional(),
+  "plan": zod.string().optional(),
+  "avatarUrl": zod.string().nullish()
+})
+
+export const UpdateStudentResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "language": zod.string(),
+  "plan": zod.string(),
+  "xp": zod.number(),
+  "streak": zod.number(),
+  "joinedAt": zod.string(),
+  "avatarUrl": zod.string().nullish(),
+  "rank": zod.number().nullish()
+})
+
+
+/**
+ * @summary List learning sessions
+ */
+export const ListSessionsQueryParams = zod.object({
+  "studentId": zod.coerce.number().optional(),
+  "teacherId": zod.coerce.number().optional()
+})
+
+export const ListSessionsResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.number(),
+  "teacherId": zod.number(),
+  "teacherName": zod.string(),
+  "courseId": zod.number(),
+  "courseTitle": zod.string(),
+  "method": zod.enum(['video_call', 'voice_call', 'video_lesson', 'prepared_course']),
+  "scheduledAt": zod.string(),
+  "status": zod.enum(['upcoming', 'in_progress', 'completed', 'cancelled']),
+  "durationMinutes": zod.number()
+})
+export const ListSessionsResponse = zod.array(ListSessionsResponseItem)
+
+
+/**
+ * @summary Create a new learning session
+ */
+export const CreateSessionBody = zod.object({
+  "studentId": zod.number(),
+  "teacherId": zod.number(),
+  "courseId": zod.number(),
+  "method": zod.enum(['video_call', 'voice_call', 'video_lesson', 'prepared_course']),
+  "scheduledAt": zod.string(),
+  "durationMinutes": zod.number()
+})
+
+
+/**
+ * @summary Get a specific session
+ */
+export const GetSessionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetSessionResponse = zod.object({
+  "id": zod.number(),
+  "studentId": zod.number(),
+  "teacherId": zod.number(),
+  "teacherName": zod.string(),
+  "courseId": zod.number(),
+  "courseTitle": zod.string(),
+  "method": zod.enum(['video_call', 'voice_call', 'video_lesson', 'prepared_course']),
+  "scheduledAt": zod.string(),
+  "status": zod.enum(['upcoming', 'in_progress', 'completed', 'cancelled']),
+  "durationMinutes": zod.number()
+})
+
+
+/**
+ * @summary Get upcoming sessions for a student
+ */
+export const GetUpcomingSessionsQueryParams = zod.object({
+  "studentId": zod.coerce.number()
+})
+
+export const GetUpcomingSessionsResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.number(),
+  "teacherId": zod.number(),
+  "teacherName": zod.string(),
+  "courseId": zod.number(),
+  "courseTitle": zod.string(),
+  "method": zod.enum(['video_call', 'voice_call', 'video_lesson', 'prepared_course']),
+  "scheduledAt": zod.string(),
+  "status": zod.enum(['upcoming', 'in_progress', 'completed', 'cancelled']),
+  "durationMinutes": zod.number()
+})
+export const GetUpcomingSessionsResponse = zod.array(GetUpcomingSessionsResponseItem)
+
+
+/**
+ * @summary Get platform-wide dashboard statistics
+ */
+export const GetDashboardStatsResponse = zod.object({
+  "totalStudents": zod.number(),
+  "totalTeachers": zod.number(),
+  "totalCourses": zod.number(),
+  "totalSessions": zod.number(),
+  "activeSessions": zod.number(),
+  "revenue": zod.number()
+})
+
+
+/**
+ * @summary Get student-specific dashboard data
+ */
+export const GetStudentDashboardParams = zod.object({
+  "studentId": zod.coerce.number()
+})
+
+export const GetStudentDashboardResponse = zod.object({
+  "student": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "language": zod.string(),
+  "plan": zod.string(),
+  "xp": zod.number(),
+  "streak": zod.number(),
+  "joinedAt": zod.string(),
+  "avatarUrl": zod.string().nullish(),
+  "rank": zod.number().nullish()
+}),
+  "enrolledCourses": zod.number(),
+  "completedLessons": zod.number(),
+  "xp": zod.number(),
+  "streak": zod.number(),
+  "upcomingSessions": zod.number(),
+  "certificates": zod.number(),
+  "rank": zod.number()
+})
+
+
+/**
+ * @summary Get student leaderboard rankings
+ */
+export const GetLeaderboardResponseItem = zod.object({
+  "rank": zod.number(),
+  "studentId": zod.number(),
+  "studentName": zod.string(),
+  "xp": zod.number(),
+  "streak": zod.number(),
+  "avatarUrl": zod.string().nullable()
+})
+export const GetLeaderboardResponse = zod.array(GetLeaderboardResponseItem)
+
+
+/**
+ * @summary Get recent platform activity feed
+ */
+export const GetRecentActivityResponseItem = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "message": zod.string(),
+  "timestamp": zod.string(),
+  "studentName": zod.string(),
+  "avatarUrl": zod.string().nullish()
+})
+export const GetRecentActivityResponse = zod.array(GetRecentActivityResponseItem)
+
+
+/**
+ * @summary List subscription plans
+ */
+export const ListPlansResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "billingPeriod": zod.string(),
+  "features": zod.array(zod.string()),
+  "isFeatured": zod.boolean(),
+  "maxTeachers": zod.number().nullish(),
+  "maxSessions": zod.number().nullish()
 })
 export const ListPlansResponse = zod.array(ListPlansResponseItem)
 
@@ -242,6 +647,30 @@ export const GetTransactionResponse = zod.object({
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional(),
   "completedAt": zod.string().nullish()
+ * @summary List enrollments
+ */
+export const ListEnrollmentsQueryParams = zod.object({
+  "studentId": zod.coerce.number().optional()
+})
+
+export const ListEnrollmentsResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.number(),
+  "courseId": zod.number(),
+  "courseTitle": zod.string(),
+  "enrolledAt": zod.string(),
+  "progress": zod.number(),
+  "completedAt": zod.string().nullish()
+})
+export const ListEnrollmentsResponse = zod.array(ListEnrollmentsResponseItem)
+
+
+/**
+ * @summary Enroll in a course
+ */
+export const CreateEnrollmentBody = zod.object({
+  "studentId": zod.number(),
+  "courseId": zod.number()
 })
 
 
@@ -389,6 +818,16 @@ export const AdminGetStatsResponse = zod.object({
   "updatedAt": zod.string().optional(),
   "completedAt": zod.string().nullish()
 })).optional()
+ * @summary Get admin panel statistics
+ */
+export const GetAdminStatsResponse = zod.object({
+  "totalStudents": zod.number(),
+  "totalTeachers": zod.number(),
+  "totalCourses": zod.number(),
+  "totalRevenue": zod.number(),
+  "activeSubscriptions": zod.number(),
+  "newStudentsThisMonth": zod.number(),
+  "sessionsThisMonth": zod.number()
 })
 
 
@@ -414,6 +853,21 @@ export const AdminListStudentsResponse = zod.object({
   "total": zod.number(),
   "page": zod.number(),
   "limit": zod.number()
+ * @summary List all conversations
+ */
+export const ListOpenaiConversationsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListOpenaiConversationsResponse = zod.array(ListOpenaiConversationsResponseItem)
+
+
+/**
+ * @summary Create a new conversation
+ */
+export const CreateOpenaiConversationBody = zod.object({
+  "title": zod.string()
 })
 
 
@@ -450,3 +904,196 @@ export const AdminUpdatePaymentStatusResponse = zod.object({
 })
 
 
+ * @summary Get conversation with messages
+ */
+export const GetOpenaiConversationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetOpenaiConversationResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "messages": zod.array(zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Delete a conversation
+ */
+export const DeleteOpenaiConversationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List messages in a conversation
+ */
+export const ListOpenaiMessagesParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListOpenaiMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListOpenaiMessagesResponse = zod.array(ListOpenaiMessagesResponseItem)
+
+
+/**
+ * @summary Send a text message and receive a streaming text response
+ */
+export const SendOpenaiMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SendOpenaiMessageBody = zod.object({
+  "content": zod.string()
+})
+
+
+/**
+ * @summary Send audio and receive a streaming voice response
+ */
+export const SendOpenaiVoiceMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SendOpenaiVoiceMessageBody = zod.object({
+  "audio": zod.string().describe('Base64-encoded audio data')
+})
+
+
+/**
+ * @summary List AI-generated lessons for a student
+ */
+export const ListAiLessonsQueryParams = zod.object({
+  "studentId": zod.coerce.number().optional()
+})
+
+export const ListAiLessonsResponseItem = zod.object({
+  "id": zod.number(),
+  "topic": zod.string(),
+  "subject": zod.string(),
+  "language": zod.string(),
+  "content": zod.string(),
+  "script": zod.string(),
+  "summary": zod.string(),
+  "keyPoints": zod.array(zod.string()),
+  "generatedAt": zod.string(),
+  "studentId": zod.number(),
+  "teacherPersona": zod.string().optional()
+})
+export const ListAiLessonsResponse = zod.array(ListAiLessonsResponseItem)
+
+
+/**
+ * @summary Generate a new AI lesson on a topic
+ */
+export const GenerateAiLessonBody = zod.object({
+  "topic": zod.string(),
+  "subject": zod.string(),
+  "language": zod.string(),
+  "studentId": zod.number(),
+  "teacherPersona": zod.string().optional(),
+  "level": zod.string().optional()
+})
+
+
+/**
+ * @summary Get a specific AI lesson
+ */
+export const GetAiLessonParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetAiLessonResponse = zod.object({
+  "id": zod.number(),
+  "topic": zod.string(),
+  "subject": zod.string(),
+  "language": zod.string(),
+  "content": zod.string(),
+  "script": zod.string(),
+  "summary": zod.string(),
+  "keyPoints": zod.array(zod.string()),
+  "generatedAt": zod.string(),
+  "studentId": zod.number(),
+  "teacherPersona": zod.string().optional()
+})
+
+
+/**
+ * @summary Generate a quiz for a lesson
+ */
+export const GenerateAiQuizParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Generate a personalized study plan
+ */
+export const GenerateStudyPlanBody = zod.object({
+  "studentId": zod.number(),
+  "subject": zod.string(),
+  "durationWeeks": zod.number(),
+  "level": zod.string().optional(),
+  "language": zod.string().optional()
+})
+
+
+/**
+ * @summary Check student homework with AI and provide feedback
+ */
+export const CheckHomeworkBody = zod.object({
+  "studentId": zod.number(),
+  "subject": zod.string(),
+  "question": zod.string(),
+  "studentAnswer": zod.string(),
+  "language": zod.string().optional()
+})
+
+
+/**
+ * @summary List homework check history for a student
+ */
+export const ListHomeworkChecksQueryParams = zod.object({
+  "studentId": zod.coerce.number()
+})
+
+export const ListHomeworkChecksResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.number(),
+  "subject": zod.string(),
+  "question": zod.string(),
+  "studentAnswer": zod.string(),
+  "aiScore": zod.number(),
+  "aiFeedback": zod.string(),
+  "corrections": zod.array(zod.string()),
+  "checkedAt": zod.string()
+})
+export const ListHomeworkChecksResponse = zod.array(ListHomeworkChecksResponseItem)
+
+
+/**
+ * @summary List student testimonials
+ */
+export const ListTestimonialsResponseItem = zod.object({
+  "id": zod.number(),
+  "studentName": zod.string(),
+  "studentCountry": zod.string(),
+  "content": zod.string(),
+  "rating": zod.number(),
+  "course": zod.string(),
+  "avatarUrl": zod.string().nullable()
+})
+export const ListTestimonialsResponse = zod.array(ListTestimonialsResponseItem)

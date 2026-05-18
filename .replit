@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-24", "postgresql-16"]
 
 [deployment]
 router = "application"
@@ -19,6 +19,12 @@ expertMode = true
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
 
+
+
+[nix]
+channel = "stable-25_05"
+
+
 [[ports]]
 localPort = 8080
 externalPort = 8080
@@ -28,8 +34,17 @@ localPort = 8081
 externalPort = 8081
 
 [[ports]]
+
 localPort = 19469
 externalPort = 80
 
 [nix]
 channel = "stable-25_05"
+
+localPort = 8082
+externalPort = 3000
+
+[[ports]]
+localPort = 19469
+externalPort = 80
+

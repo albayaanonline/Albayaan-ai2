@@ -3,6 +3,7 @@
  * Do not edit manually.
  * Api
  * Albayaan AI College Payment System API
+ * Albayaan Online - AI-Powered Educational Platform API
  * OpenAPI spec version: 0.1.0
  */
 

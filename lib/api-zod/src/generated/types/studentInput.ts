@@ -3,6 +3,8 @@
  * Do not edit manually.
  * Api
  * Albayaan AI College Payment System API
+ * Albayaan Online - AI-Powered Educational Platform API
+65978a1dd28f1573cfab8ea4812f26c028c063f9
  * OpenAPI spec version: 0.1.0
  */
 
@@ -12,4 +14,6 @@ export interface StudentInput {
   phone: string;
   /** @nullable */
   studentId?: string | null;
+  language: string;
+  plan?: string;
 }

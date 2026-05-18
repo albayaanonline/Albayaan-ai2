@@ -17,4 +17,16 @@ export interface AdminStats {
   /** @nullable */
   topPlan?: string | null;
   recentActivity?: Transaction[];
+ * Albayaan Online - AI-Powered Educational Platform API
+ * OpenAPI spec version: 0.1.0
+ */
+
+export interface AdminStats {
+  totalStudents: number;
+  totalTeachers: number;
+  totalCourses: number;
+  totalRevenue: number;
+  activeSubscriptions: number;
+  newStudentsThisMonth: number;
+  sessionsThisMonth: number;
 }

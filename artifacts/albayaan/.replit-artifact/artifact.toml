@@ -1,6 +1,10 @@
 kind = "web"
 previewPath = "/"
+
 title = "Albayaan AI College"
+
+title = "Albayaan Online"
+
 version = "1.0.0"
 id = "artifacts/albayaan"
 router = "path"
